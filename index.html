@@ -1,0 +1,411 @@
+<!-- saved from url=(0014)about:internet -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="utf-8">
+    <meta http-equiv="Access-Control-Allow-Origin" content="*">
+    <title>Портал показаний</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background-color: #f5f5f5; }
+        .container { max-width: 650px; margin: 0 auto; background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 4px; }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 15px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: bold; color: #555; font-size: 13px; }
+        .hint { font-size: 11px; color: #999; font-weight: normal; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 14px; box-sizing: border-box; }
+        input:focus { border-color: #4a90d9; outline: none; }
+        .btn { padding: 8px 16px; border: none; border-radius: 3px; font-size: 13px; cursor: pointer; margin-right: 4px; margin-bottom: 4px; }
+        .btn-login { background-color: #337ab7; color: #fff; width: 100%; padding: 10px; font-size: 14px; }
+        .btn-login:hover { background-color: #286090; }
+        .btn-search { background-color: #4a90d9; color: #fff; }
+        .btn-search:hover { background-color: #357abd; }
+        .btn-submit { background-color: #5cb85c; color: #fff; }
+        .btn-submit:hover { background-color: #449d44; }
+        .btn-details { background-color: #337ab7; color: #fff; }
+        .btn-details:hover { background-color: #286090; }
+        .btn-clear { background-color: #999; color: #fff; }
+        .btn-clear:hover { background-color: #777; }
+        .btn-delete { background-color: #d9534f; color: #fff; padding: 3px 8px; font-size: 11px; }
+        .btn-delete:hover { background-color: #c9302c; }
+        .btn-logout { background-color: transparent; color: #d9534f; border: 1px solid #d9534f; padding: 4px 10px; font-size: 11px; }
+        .btn-logout:hover { background-color: #d9534f; color: #fff; }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        .login-box { max-width: 320px; margin: 40px auto; background: #fff; padding: 25px; border: 1px solid #ddd; border-radius: 4px; }
+        .login-box h2 { margin-bottom: 20px; }
+        .login-error { color: #d9534f; font-size: 13px; text-align: center; margin-top: 8px; display: none; }
+        .user-bar { text-align: right; font-size: 12px; color: #4a90d9; margin-bottom: 10px; }
+        .user-bar span { margin-right: 8px; }
+        .search-results { background: #f9f9f9; border: 1px solid #ddd; padding: 0; margin: 12px 0; border-radius: 3px; display: none; }
+        .search-result-item { padding: 8px 12px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 13px; }
+        .search-result-item:hover { background: #e8f0fe; }
+        .search-result-item:last-child { border-bottom: none; }
+        .result-name { font-weight: bold; color: #333; }
+        .result-account { color: #4a90d9; }
+        .result-address { color: #777; font-size: 11px; }
+        .info-block { background: #f0f7ff; border: 1px solid #b8d4f0; padding: 12px; margin: 12px 0; border-radius: 3px; display: none; }
+        .info-row { margin-bottom: 5px; font-size: 13px; }
+        .info-label { font-weight: bold; color: #333; }
+        .info-value { color: #555; }
+        .balance-zero { color: #5cb85c; font-weight: bold; }
+        .balance-debt { color: #d9534f; font-weight: bold; }
+        .section-block { background: #f9f9f9; border: 1px solid #ddd; padding: 12px; margin: 12px 0; border-radius: 3px; display: none; }
+        .section-block h4 { margin-top: 0; margin-bottom: 8px; color: #555; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { border: 1px solid #ddd; padding: 5px 6px; text-align: left; }
+        th { background-color: #e9e9e9; font-size: 11px; }
+        .message { padding: 8px; margin: 8px 0; border-radius: 3px; display: none; font-size: 13px; }
+        .message-success { background: #dff0d8; border: 1px solid #b2dba1; color: #3c763d; }
+        .message-error { background: #f2dede; border: 1px solid #ebccd1; color: #a94442; }
+        .reading-row { margin-top: 12px; }
+        .reading-row input { display: inline-block; width: 200px; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-box">
+        <h2>Портал показаний</h2>
+        <div class="form-group">
+            <label>Логин:</label>
+            <input type="text" id="loginInput" placeholder="Введите логин">
+        </div>
+        <div class="form-group">
+            <label>Пароль:</label>
+            <input type="password" id="passwordInput" placeholder="Введите пароль">
+        </div>
+        <button class="btn btn-login" onclick="doLogin()">Войти</button>
+        <div id="loginError" class="login-error"></div>
+    </div>
+
+    <!-- MAIN SCREEN -->
+    <div id="mainScreen" class="container" style="display:none;">
+        <h2>Портал показаний</h2>
+        
+        <div class="user-bar">
+            <span id="userNameDisplay"></span>
+            <button class="btn btn-logout" onclick="doLogout()">Выйти</button>
+        </div>
+        
+        <div class="form-group">
+            <label>Поиск: <span class="hint">(лицевой счёт, ФИО или адрес)</span></label>
+            <input type="text" id="searchInput" placeholder="Введите лицевой счёт, имя или адрес">
+        </div>
+        <div style="margin-top:8px;">
+            <button class="btn btn-search" onclick="searchAbonent()">Найти</button>
+            <button class="btn btn-clear" onclick="clearAll()">Новый поиск</button>
+        </div>
+
+        <div id="searchResults" class="search-results"></div>
+
+        <div id="infoBlock" class="info-block">
+            <div class="info-row"><span class="info-label">Абонент:</span> <span class="info-value" id="infoName">-</span></div>
+            <div class="info-row"><span class="info-label">Лицевой счёт:</span> <span class="info-value" id="infoAccount">-</span></div>
+            <div class="info-row"><span class="info-label">Адрес:</span> <span class="info-value" id="infoAddress">-</span></div>
+            <div class="info-row"><span class="info-label">Район:</span> <span class="info-value" id="infoDistrict">-</span></div>
+            <div class="info-row"><span class="info-label">Задолженность:</span> <span id="infoBalance">-</span></div>
+            <div class="reading-row">
+                <input type="text" id="readingInput" placeholder="Новое показание">
+                <button class="btn btn-submit" onclick="submitReading()">Отправить</button>
+                <button class="btn btn-details" onclick="loadDetails()">Подробнее</button>
+            </div>
+        </div>
+
+        <div id="msgSuccess" class="message message-success"></div>
+        <div id="msgError" class="message message-error"></div>
+
+        <div id="readingsBlock" class="section-block">
+            <h4>История показаний</h4>
+            <table>
+                <thead><tr><th>Дата</th><th>Показание</th><th>Расход</th><th>Отправитель</th><th></th></tr></thead>
+                <tbody id="readingsBody"></tbody>
+            </table>
+        </div>
+
+        <div id="paymentsBlock" class="section-block">
+            <h4>История платежей</h4>
+            <table>
+                <thead><tr><th>Дата</th><th>Сумма</th><th>Услуга</th><th>Отправитель</th></tr></thead>
+                <tbody id="paymentsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var API_PORTAL = "https://api.gazprom.kg/api/v1/portal";
+        var API_FACILITY = "https://api.gazprom.kg/api/v2/facility";
+        var API_PAYMENTS = "https://api.gazprom.kg/api/v1/payments";
+        var API_TOKEN = "cDsZPrDjcKMi5czUXHWDrLaUG2vGzUJuYxO4RRSwHKDmV4ey9cF218TJGFixsYmM";
+        var bearerToken = "";
+        var currentAccount = "";
+        var currentUser = "";
+
+        // === COOKIE HELPERS ===
+        function setCookie(name, value) {
+            document.cookie = name + "=" + encodeURIComponent(value) + "; path=/";
+        }
+        function getCookie(name) {
+            var pairs = document.cookie.split(";");
+            for (var i = 0; i < pairs.length; i++) {
+                var pair = pairs[i].replace(/^\s+/, "");
+                if (pair.indexOf(name + "=") === 0) {
+                    return decodeURIComponent(pair.substring(name.length + 1));
+                }
+            }
+            return "";
+        }
+        function deleteCookie(name) {
+            document.cookie = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        }
+
+        // === HTTP REQUEST ===
+        function doRequest(method, url, data, callback) {
+            var xhr;
+            try { xhr = new XMLHttpRequest(); }
+            catch(e) { try { xhr = new ActiveXObject("Msxml2.XMLHTTP"); } catch(e2) { xhr = new ActiveXObject("Microsoft.XMLHTTP"); } }
+            xhr.open(method, url, true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("Accept", "application/json");
+            xhr.setRequestHeader("Api-Token", API_TOKEN);
+            if (bearerToken) { xhr.setRequestHeader("Authorization", "Bearer " + bearerToken); }
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try { callback(null, JSON.parse(xhr.responseText)); }
+                        catch(e) { callback(null, {message: xhr.responseText}); }
+                    } else { callback("Ошибка: " + xhr.status); }
+                }
+            };
+            xhr.send(data ? JSON.stringify(data) : null);
+        }
+
+        // === AUTH ===
+        function doLogin() {
+            var login = document.getElementById("loginInput").value;
+            var password = document.getElementById("passwordInput").value;
+            if (!login || !password) { showLoginError("Введите логин и пароль"); return; }
+            
+            document.getElementById("loginError").style.display = "none";
+            
+            doRequest("POST", API_PORTAL + "/auth", {login: login, password: password}, function(err, resp) {
+                if (err) { showLoginError("Ошибка подключения: " + err); return; }
+                if (resp.success && resp.token) {
+                    bearerToken = resp.token;
+                    currentUser = login;
+                    setCookie("portal_token", bearerToken);
+                    setCookie("portal_user", login);
+                    setCookie("portal_pass", password);
+                    showMainScreen();
+                } else {
+                    showLoginError("Неверный логин или пароль");
+                }
+            });
+        }
+
+        function tryAutoLogin() {
+            var savedToken = getCookie("portal_token");
+            var savedUser = getCookie("portal_user");
+            var savedPass = getCookie("portal_pass");
+            
+            if (savedToken && savedUser) {
+                // Try to re-authenticate to get fresh token
+                doRequest("POST", API_PORTAL + "/auth", {login: savedUser, password: savedPass}, function(err, resp) {
+                    if (!err && resp.success && resp.token) {
+                        bearerToken = resp.token;
+                        currentUser = savedUser;
+                        setCookie("portal_token", bearerToken);
+                        showMainScreen();
+                    } else {
+                        // Saved credentials invalid, show login
+                        deleteCookie("portal_token");
+                        deleteCookie("portal_user");
+                        deleteCookie("portal_pass");
+                        showLoginScreen();
+                    }
+                });
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        function doLogout() {
+            bearerToken = "";
+            currentUser = "";
+            currentAccount = "";
+            deleteCookie("portal_token");
+            deleteCookie("portal_user");
+            deleteCookie("portal_pass");
+            showLoginScreen();
+        }
+
+        function showLoginScreen() {
+            document.getElementById("loginScreen").style.display = "block";
+            document.getElementById("mainScreen").style.display = "none";
+            document.getElementById("loginInput").value = "";
+            document.getElementById("passwordInput").value = "";
+            document.getElementById("loginError").style.display = "none";
+        }
+
+        function showMainScreen() {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("mainScreen").style.display = "block";
+            document.getElementById("userNameDisplay").innerHTML = currentUser;
+            clearAll();
+        }
+
+        function showLoginError(msg) {
+            var el = document.getElementById("loginError");
+            el.innerHTML = msg;
+            el.style.display = "block";
+        }
+
+        // === SEARCH ===
+        function searchAbonent() {
+            var query = document.getElementById("searchInput").value;
+            if (!query) { showError("Введите данные для поиска"); return; }
+            hideMessages(); hideDetails();
+            document.getElementById("infoBlock").style.display = "none";
+
+            doRequest("GET", API_FACILITY + "/find?search=" + encodeURIComponent(query) + "&limit=10", null, function(err, resp) {
+                if (err) { showError("Ошибка поиска: " + err); return; }
+                var items = (resp.data && resp.data.length) ? resp.data : (resp.length ? resp : []);
+                if (items.length === 0) { showError("Абонент не найден"); return; }
+                if (items.length === 1) { selectAbonent(items[0].account); }
+                else { showSearchResults(items); }
+            });
+        }
+
+        function showSearchResults(items) {
+            var c = document.getElementById("searchResults");
+            c.innerHTML = ""; c.style.display = "block";
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var div = document.createElement("div");
+                div.className = "search-result-item";
+                div.innerHTML = '<span class="result-account">' + (item.account || "") + '</span> — <span class="result-name">' + (item.name || "") + '</span><br><span class="result-address">' + (item.address || "") + '</span>';
+                div.onclick = (function(acc) { return function() { selectAbonent(acc); document.getElementById("searchResults").style.display = "none"; }; })(item.account);
+                c.appendChild(div);
+            }
+        }
+
+        function selectAbonent(account) {
+            currentAccount = account;
+            document.getElementById("searchResults").style.display = "none";
+            hideDetails();
+            doRequest("GET", API_FACILITY + "/account?account=" + account, null, function(err, resp) {
+                if (err) { showError("Ошибка загрузки: " + err); return; }
+                document.getElementById("infoBlock").style.display = "block";
+                document.getElementById("infoName").innerHTML = resp.name || "-";
+                document.getElementById("infoAccount").innerHTML = resp.account || account;
+                document.getElementById("infoAddress").innerHTML = resp.address || "-";
+                document.getElementById("infoDistrict").innerHTML = resp.district || "-";
+                var bal = resp.balance || 0;
+                var balEl = document.getElementById("infoBalance");
+                balEl.innerHTML = bal;
+                balEl.className = (bal > 0) ? "balance-debt" : "balance-zero";
+            });
+        }
+
+        // === DETAILS ===
+        function loadDetails() {
+            if (!currentAccount) return;
+            loadReadings(currentAccount);
+            loadPayments(currentAccount);
+        }
+
+        function loadReadings(account) {
+            doRequest("GET", API_FACILITY + "/account?account=" + account, null, function(err, resp) {
+                if (err) return;
+                var block = document.getElementById("readingsBlock");
+                var body = document.getElementById("readingsBody");
+                body.innerHTML = "";
+                var items = resp.readings || [];
+                if (items.length > 0) {
+                    block.style.display = "block";
+                    for (var i = 0; i < items.length; i++) {
+                        var r = items[i];
+                        var row = document.createElement("tr");
+                        var dateStr = r.created ? r.created.substring(0, 10) : "-";
+                        var supplier = (r.supplier && r.supplier.name) ? r.supplier.name : "-";
+                        var deleteBtn = "";
+                        if (r.id !== null && r.id !== undefined) {
+                            deleteBtn = '<button class="btn btn-delete" onclick="deleteReading(' + r.id + ')">Удалить</button>';
+                        }
+                        row.innerHTML = "<td>" + dateStr + "</td><td>" + (r.reading || "-") + "</td><td>" + (r.consumption || 0) + "</td><td>" + supplier + "</td><td>" + deleteBtn + "</td>";
+                        body.appendChild(row);
+                    }
+                }
+            });
+        }
+
+        function deleteReading(readingId) {
+            if (!confirm("Удалить это показание?")) return;
+            hideMessages();
+            doRequest("DELETE", API_PORTAL + "/readings", {account: currentAccount, id: readingId}, function(err, resp) {
+                if (err) { showError("Ошибка удаления: " + err); return; }
+                showSuccess("Показание успешно удалено");
+                loadReadings(currentAccount);
+            });
+        }
+
+        function loadPayments(account) {
+            doRequest("GET", API_PAYMENTS + "/history?account=" + account, null, function(err, resp) {
+                if (err) return;
+                var block = document.getElementById("paymentsBlock");
+                var body = document.getElementById("paymentsBody");
+                body.innerHTML = "";
+                var items = (resp.data && resp.data.length) ? resp.data : [];
+                if (items.length > 0) {
+                    block.style.display = "block";
+                    for (var i = 0; i < items.length; i++) {
+                        var p = items[i];
+                        var row = document.createElement("tr");
+                        var dateStr = p.created ? p.created.substring(0, 10) : "-";
+                        var service = (p.service && p.service.name) ? p.service.name : "-";
+                        var supplier = (p.supplier && p.supplier.name) ? p.supplier.name : "-";
+                        row.innerHTML = "<td>" + dateStr + "</td><td>" + (p.amount || 0) + "</td><td>" + service + "</td><td>" + supplier + "</td>";
+                        body.appendChild(row);
+                    }
+                }
+            });
+        }
+
+        // === SUBMIT READING ===
+        function submitReading() {
+            var reading = document.getElementById("readingInput").value;
+            if (!reading) { showError("Введите показание"); return; }
+            if (!currentAccount) { showError("Сначала найдите абонента"); return; }
+            hideMessages();
+            doRequest("POST", API_PORTAL + "/readings", {account: currentAccount, reading: reading}, function(err, resp) {
+                if (err) { showError("Ошибка отправки: " + err); return; }
+                showSuccess("Показание " + reading + " отправлено! ID: " + (resp.id || ""));
+                document.getElementById("readingInput").value = "";
+            });
+        }
+
+        // === UI HELPERS ===
+        function showSuccess(msg) { document.getElementById("msgSuccess").innerHTML = msg; document.getElementById("msgSuccess").style.display = "block"; document.getElementById("msgError").style.display = "none"; }
+        function showError(msg) { document.getElementById("msgError").innerHTML = msg; document.getElementById("msgError").style.display = "block"; document.getElementById("msgSuccess").style.display = "none"; }
+        function hideMessages() { document.getElementById("msgSuccess").style.display = "none"; document.getElementById("msgError").style.display = "none"; }
+        function hideDetails() { document.getElementById("readingsBlock").style.display = "none"; document.getElementById("paymentsBlock").style.display = "none"; document.getElementById("readingsBody").innerHTML = ""; document.getElementById("paymentsBody").innerHTML = ""; }
+
+        function clearAll() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("readingInput").value = "";
+            document.getElementById("searchResults").style.display = "none";
+            document.getElementById("searchResults").innerHTML = "";
+            document.getElementById("infoBlock").style.display = "none";
+            hideDetails(); hideMessages();
+            currentAccount = "";
+        }
+
+        // === KEY HANDLERS ===
+        document.getElementById("searchInput").onkeydown = function(e) { if (e.keyCode === 13) searchAbonent(); };
+        document.getElementById("loginInput").onkeydown = function(e) { if (e.keyCode === 13) document.getElementById("passwordInput").focus(); };
+        document.getElementById("passwordInput").onkeydown = function(e) { if (e.keyCode === 13) doLogin(); };
+
+        // === START ===
+        tryAutoLogin();
+    </script>
+</body>
+</html>
